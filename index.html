@@ -111,7 +111,8 @@ button.pane:active{transform:translateY(2px);filter:brightness(1.2)}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 #flash.on{animation:flash .35s ease-out}
 @keyframes flash{0%{opacity:.7}100%{opacity:0}}
-#msg{background:var(--pane);border-top:2px solid var(--gold);padding:7px 12px;min-height:3em;font-size:14px;line-height:1.35;text-shadow:0 1px 0 #000}
+/* 行数で高さが変わると盤面の大きさまで変わるので、2行分に固定する */
+#msg{background:var(--pane);border-top:2px solid var(--gold);padding:7px 12px;height:calc(2.7em + 16px);overflow:hidden;font-size:14px;line-height:1.35;text-shadow:0 1px 0 #000}
 .num{position:absolute;transform:translate(-50%,-50%);font-family:"DotGothic16",monospace;font-size:22px;color:#fff;text-shadow:2px 0 #000,-2px 0 #000,0 2px #000,0 -2px #000,2px 2px #000;pointer-events:none;animation:numUp .9s ease-out forwards;white-space:nowrap}
 .num.big{font-size:40px;color:#ffe04a;text-shadow:2px 0 #7a1c00,-2px 0 #7a1c00,0 2px #7a1c00,0 -2px #7a1c00,3px 3px #000,0 0 16px #ff9020}
 .num.weak{font-size:27px;color:#ffc060}
@@ -536,20 +537,20 @@ function finalize(def,core){
 
 const HAND=[
   {name:'八角形',mon:'kinokon',weak:1,layout:[
-    '##....##','#......#','........','........','........','........','........','........','#11..11#','##1..1##']},
+    '##....##','#......#','........','........','..1..1..','........','...11...','1......1','#11..11#','##1111##']},
   {name:'凹',mon:'komorin',weak:2,layout:[
-    '...##...','...##...','...##...','........','........','........','........','1......1','11....11','111..111']},
+    '...##...','...##...','...##...','........','..1..1..','.1....1.','...11...','1......1','11....11','111..111']},
   {name:'砂時計',mon:'ghoston',weak:0,layout:[
-    '........','1......1','#......#','##....##','###..###','###..###','##....##','#......#','1......1','21....12']},
+    '........','1..11..1','#......#','##....##','###..###','###..###','##....##','#..11..#','1......1','21.11.12']},
   {name:'十字',mon:'doku',weak:0,layout:[
-    '##....##','##....##','##....##','........','........','1......1','11....11','##....##','##1..1##','##1111##']},
-  {name:'ふたつの島',mon:'golem',weak:2,layout:[
+    '##....##','##.11.##','##....##','........','..1..1..','1......1','11....11','##....##','##1111##','##1111##']},
+  {name:'ふたつの島',mon:'golem',weak:2,colors:4,layout:[
     '........','........','........','...##...','...##...','...##...','...##...','2..##..2','12.##.21','112##211']},
-  {name:'ダイヤ',mon:'bloodbat',weak:1,layout:[
+  {name:'ダイヤ',mon:'bloodbat',weak:1,colors:4,layout:[
     '###..###','##....##','#......#','........','........','...G....','1......1','#1....1#','##1..1##','###22###']},
-  {name:'ドーナツ',mon:'froston',weak:0,layout:[
+  {name:'ドーナツ',mon:'froston',weak:0,colors:4,layout:[
     '........','........','..1111..','..####..','..####..','..####..','........','........','1......1','32....23']},
-  {name:'凸',mon:'magma',weak:1,layout:[
+  {name:'凸',mon:'magma',weak:1,colors:4,layout:[
     '##....##','##.G..##','##....##','##....##','........','........','........','1......1','2......2','22....22']},
   {name:'段差',mon:'king',weak:3,colors:4,layout:[
     '....####','....####','........','112.....','####....','####....','......G.','........','2......2','12....21']},
@@ -563,7 +564,7 @@ const STAGES=HAND.map(d=>finalize(d,parseLayout(d.layout)));
  1) 長方形から「形の操作」を1〜2回かけて形を作る(左右対称)
  2) 形として成り立つか検査(マス数・つながり)。ダメなら作り直す
  3) 形の「角」を起点に岩を固めて置く。角に近いほど硬い
- 4) レベルに応じてスライムと色数を足し、モンスターを強くする */
+ 4) レベルに応じてスライムと色数を足し(レベル5から4色)、モンスターを強くする */
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function carve(m,r,c){const C=m[0].length;if(r>=0&&r<m.length&&c>=0&&c<C){m[r][c]=false;m[r][C-1-c]=false}}
 const SHAPE_OPS={
@@ -616,12 +617,17 @@ function generateStage(seed,level){
   let radius=Math.min(3,2+ri(2)), rocks=place(radius);
   while(rocks.size>MAX_ROCKS&&radius>1)rocks=place(--radius);
   rocks.forEach((hp,k)=>{ch[Math.floor(k/cols)][k%cols]=String(hp)});
+  const colors=level>=5?4:3;
+  // 3色は同じ色がつながりやすいので、盤面の中ほどにも岩を散らす
+  if(colors===3)for(let k=0,t=0;k<3&&t<60;t++){
+    const r=2+ri(6),c=ri(cols/2);if(!v(r,c)||ch[r][c]!=='.')continue;
+    ch[r][c]=ch[r][cols-1-c]='1';k++;
+  }
   if(level>=6){
     const near=(r,c)=>[[0,0],[1,0],[-1,0],[0,1],[0,-1]].some(([dr,dc])=>v(r+dr,c+dc)&&ch[r+dr][c+dc]!=='.');
     const cand=[];for(let r=2;r<=6;r++)for(let c=1;c<cols-1;c++)if(v(r,c)&&!near(r,c))cand.push([r,c]);
     if(cand.length){const [r,c]=cand[ri(cand.length)];ch[r][c]='G'}
   }
-  const colors=level>=5&&R()<.45?4:3;
   // モンスター: 見た目を選び、レベルで強さと技を決める
   const keys=Object.keys(MONS), base=MONS[keys[ri(keys.length)]], moves={hit:3};
   if(level>=3)moves[MOVE_POOL[0][ri(3)]]=2;
@@ -1366,6 +1372,23 @@ function group(r,c){
       const cl=S.grid[x][y];if(linkable(cl)&&cl.color===col){seen.add(k);st.push([x,y])}}}
   return out;
 }
+// 最初の盤面で大きな塊ができないよう、START_MAX個を超える塊の色を1マスずつ変えてばらけさせる
+const START_MAX=5;
+function scatter(){
+  for(let t=0;t<200;t++){
+    let big=null;
+    for(let r=0;r<ROWS&&!big;r++)for(let c=0;c<COLS&&!big;c++)if(linkable(S.grid[r][c])){const g=group(r,c);if(g.length>START_MAX)big=g}
+    if(!big)return;
+    // どのマスを何色にすると一番小さくまとまるかを試して決める
+    let best=null,size=Infinity;
+    for(const [r,c] of big){const cl=S.grid[r][c],from=cl.color;
+      for(let k=0;k<S.colors;k++){if(k===from)continue;
+        cl.color=k;const n=Math.max(group(r,c).length,...N4.map(([dr,dc])=>{const x=r+dr,y=c+dc;return inB(x,y)&&linkable(S.grid[x][y])&&S.grid[x][y].color===from?group(x,y).length:0}))+Math.random()*.9;
+        if(n<size){size=n;best=[cl,k]}}
+      cl.color=from}
+    best[0].color=best[1];
+  }
+}
 function hasMove(){
   const seen=new Set();
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
@@ -1626,6 +1649,7 @@ function play(st,meta){
   st.targets.forEach(([r,c,hp])=>S.grid[r][c]={id:uid++,type:'t',hp});
   st.grow.forEach(([r,c])=>S.grid[r][c]={id:uid++,type:'g'});
   let tries=0;while(!hasMove()&&tries++<50)for(const row of S.grid)for(const cl of row)if(cl?.type==='n')cl.color=rand(S.colors);
+  scatter();
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(S.grid[r][c])S.spawn.set(S.grid[r][c].id,r-ROWS);
   render();hud();heroHud();monHud();runLoop(draw);
   say(`${mon.name}が あらわれた！`);
