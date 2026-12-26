@@ -245,6 +245,7 @@ button.pane:active{transform:translateY(2px);filter:brightness(1.2)}
             <li>盾(シールド):次にモンスターから受けるダメージが1回だけ半分(毒には使われません)。</li>
             <li>剣(強化):次の攻撃1回だけ、与えるダメージが2倍。</li>
             <li>スター(不死身):HPが0になるダメージを一度だけ、HP1で耐えます。</li>
+            <li>シャッフル(まぜる):ふつうのブロックの色を全部入れかえます。凍ったブロックやアイテム、岩、スライムはそのままです。めったに出ません。</li>
           </ul>
         </li>
         <li>岩は、隣でブロックを消すと数字が1減り、0で壊れます。壊すと追加ダメージ。</li>
@@ -524,13 +525,13 @@ const MONS={
     pal:{k:'#16161e',S:'#b8c0cc',s:'#8a92a2',d:'#545c70',e:'#ffa020',o:'#fff0a0',m:'#62b048'}},
   bloodbat:{name:'ブラッドバット',spr:'bat',theme:'cave',hp:2520,atk:10,cd:2,moves:{hit:3,charge:1},
     pal:{k:'#1e0a0e',p:'#c03a4a',d:'#701a2a',e:'#ffe040',t:'#ffffff'}},
-  froston:{name:'フロストン',spr:'ghost',theme:'ice',hp:2880,atk:12,cd:2,moves:{...HABIT.ghost,charge:1},
+  froston:{name:'フロストン',spr:'ghost',theme:'ice',hp:2016,atk:12,cd:2,moves:{...HABIT.ghost,charge:1},
     pal:{k:'#0e2c50',w:'#d6f4ff',g:'#7ab8ee',e:'#0e2c50',W:'#ffffff',p:'#ffa0d0',m:'#e04a88'}},
   magma:{name:'マグマゴーレム',spr:'golem',theme:'volcano',hp:3240,atk:15,cd:2,fix:GUARD_30,moves:{...HABIT.golem,charge:2},
     pal:{k:'#1a0a08',S:'#946050',s:'#6a4038',d:'#3e2424',e:'#ffc828',o:'#fff8d0',m:'#ff6a20'}},
-  king:{name:'キノコキング',spr:'king',theme:'forest',hp:2736,atk:13,cd:2,moves:{...HABIT.king},
+  king:{name:'キノコキング',spr:'king',theme:'forest',hp:2189,atk:13,cd:2,moves:{...HABIT.king},
     pal:{k:'#3a2008',r:'#f0a020',R:'#ffd060',q:'#b86a18',w:'#ffffff',s:'#ffecc8',t:'#e4b888',e:'#2a1810',W:'#ffffff',p:'#ff9a84',f:'#9a5a2a',y:'#ffe050',c:'#40b0ff',o:'#f03a5a'}},
-  dragon:{name:'ドラゴン',spr:'dragon',theme:'volcano',hp:3300,atk:16,cd:2,moves:{...HABIT.dragon},
+  dragon:{name:'ドラゴン',spr:'dragon',theme:'volcano',hp:3630,atk:16,cd:2,moves:{...HABIT.dragon},
     pal:{k:'#0c1a14',G:'#6cd060',g:'#36a04a',d:'#1e6a3e',l:'#f4e0a0',L:'#d8b46a',e:'#ffe030',v:'#2a8050',W:'#18503e',h:'#f8f0d8',t:'#ffffff',r:'#c02030'}}
 };
 
@@ -1132,15 +1133,16 @@ async function hurtPlayer(d,pre='',noShield=false){
 }
 
 /* ===== おたすけブロック =====
- kind: heal/shield/power/star。w=出やすさ */
+ kind: heal/shield/power/star/mix。w=出やすさ(mixが一番出にくい) */
 const POWERS={
-  heal:{w:3,name:'ハート'},shield:{w:2,name:'シールド'},power:{w:2,name:'きょうか'},star:{w:1,name:'スター'}
+  heal:{w:3,name:'ハート'},shield:{w:2,name:'シールド'},power:{w:2,name:'きょうか'},star:{w:1,name:'スター'},mix:{w:.5,name:'シャッフル'}
 };
 const POWER_SVG={
   heal:`<rect x="6" y="6" width="88" height="88" rx="24" fill="#ffe1ea"/><path d="M50 82C22 62 14 48 14 36a17 17 0 0 1 36-8 17 17 0 0 1 36 8c0 12-8 26-36 46Z" fill="#ff4f7b" stroke="#c22a52" stroke-width="5" stroke-linejoin="round"/><ellipse cx="32" cy="38" rx="6" ry="9" fill="#fff" opacity=".6" transform="rotate(-30 32 38)"/>`,
   shield:`<rect x="6" y="6" width="88" height="88" rx="24" fill="#dcecff"/><path d="M50 12L82 24V48C82 68 68 82 50 90C32 82 18 68 18 48V24Z" fill="#3a7ae0" stroke="#1d4590" stroke-width="5" stroke-linejoin="round"/><path d="M50 22V80M30 44H70" stroke="#f0c030" stroke-width="7" stroke-linecap="round"/>`,
   power:`<rect x="6" y="6" width="88" height="88" rx="24" fill="#ffe8d4"/><g transform="rotate(45 50 50)"><path d="M44 8H56V64H44Z" fill="#e8eef8" stroke="#5a6478" stroke-width="4" stroke-linejoin="round"/><path d="M50 12V60" stroke="#fff" stroke-width="3"/><rect x="30" y="62" width="40" height="9" rx="4" fill="#f0a020" stroke="#8a5010" stroke-width="3"/><rect x="45" y="71" width="10" height="16" rx="3" fill="#8a4a20"/><circle cx="50" cy="91" r="5" fill="#f0a020"/></g>`,
-  star:`<rect x="6" y="6" width="88" height="88" rx="24" fill="#fff4c4"/><polygon points="50,10 61,38 91,39 67,58 76,88 50,70 24,88 33,58 9,39 39,38" fill="#ffc81e" stroke="#c08a00" stroke-width="5" stroke-linejoin="round"/><circle cx="41" cy="48" r="4" fill="#3a2a00"/><circle cx="59" cy="48" r="4" fill="#3a2a00"/>`
+  star:`<rect x="6" y="6" width="88" height="88" rx="24" fill="#fff4c4"/><polygon points="50,10 61,38 91,39 67,58 76,88 50,70 24,88 33,58 9,39 39,38" fill="#ffc81e" stroke="#c08a00" stroke-width="5" stroke-linejoin="round"/><circle cx="41" cy="48" r="4" fill="#3a2a00"/><circle cx="59" cy="48" r="4" fill="#3a2a00"/>`,
+  mix:`<rect x="6" y="6" width="88" height="88" rx="24" fill="#e9dfff"/><g fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M18 34H32C48 34 52 66 68 66H80M70 54L82 66L70 78M18 66H32C48 66 52 34 68 34H80M70 22L82 34L70 46" stroke="#4a2090" stroke-width="16"/><path d="M18 34H32C48 34 52 66 68 66H80M70 54L82 66L70 78" stroke="#b07cff" stroke-width="8"/><path d="M18 66H32C48 66 52 34 68 34H80M70 22L82 34L70 46" stroke="#ffd24a" stroke-width="8"/></g>`
 };
 // 補充されたブロックのどれかを、ときどきおたすけブロックに変える(盤面に最大2個)
 function spawnPower(){
@@ -1148,14 +1150,16 @@ function spawnPower(){
   const ids=new Set(S.spawn.keys()), cand=[];
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const cl=S.grid[r][c];if(cl&&ids.has(cl.id)&&cl.type==='n')cand.push(cl)}
   if(!cand.length)return;
-  const list=Object.entries(POWERS).filter(([k])=>!(k==='star'&&S.star)&&!(k==='shield'&&S.shield)&&!(k==='power'&&S.power)&&!(k==='heal'&&S.hp>=PLAYER_HP));
+  const list=Object.entries(POWERS).filter(([k])=>!(k==='star'&&S.star)&&!(k==='shield'&&S.shield)&&!(k==='power'&&S.power)&&!(k==='heal'&&S.hp>=PLAYER_HP)&&k!=='mix');
   let x=Math.random()*list.reduce((a,[,v])=>a+v.w,0), kind='heal';
   for(const [k,v] of list){if((x-=v.w)<0){kind=k;break}}
+  // シャッフルは、ほかの候補が減っても出やすくならないよう、いつも同じ確率で選ぶ
+  if(Math.random()<POWERS.mix.w/Object.values(POWERS).reduce((a,v)=>a+v.w,0))kind='mix';
   const cl=cand[rand(cand.length)];cl.type='p';cl.kind=kind;delete cl.color;
 }
 async function usePower(r,c){
   const cl=S.grid[r][c];if(!cl||cl.type!=='p')return;
-  const kind=cl.kind;
+  const kind=cl.kind;if(kind==='mix')S.mix=true;
   orbs([[r,c,'#fff6b0']],true);removeAt(r,c,'burst');boom(r,c,2.2);
   await sleep(380);
   const hx=HERO_X+16, hy=GROUND-16;
@@ -1163,6 +1167,7 @@ async function usePower(r,c){
   else if(kind==='shield'){S.shield=1;addFx('ring',hx,hy,500,{cols:['#ffffff','#6ac0ff','#2a70e0'],r:22});say('ゆうしゃは シールドに まもられた！(つぎに うける ダメージが はんぶん)')}
   else if(kind==='power'){S.power=1;addFx('ring',hx,hy,500,{cols:ELEM[0],r:22});say('ゆうしゃの ちからが みなぎる！(つぎの こうげきが 2ばい)')}
   else if(kind==='star'){S.star=true;addFx('spark',hx,hy,800,{c:'#fff3a0'});say('ゆうしゃは スターの ちからを えた！(いちどだけ HP1で たえる)')}
+  else if(kind==='mix'){addFx('spark',hx,hy,700,{c:'#c49cff'});say('ブロックが まざりあう！')}
   heroHud();await sleep(300);
 }
 
@@ -1469,6 +1474,8 @@ function shuffle(){
   if(!hasMove()&&normals.length>=3){for(let k=0;k<3;k++)normals[k].color=0}
   normals.forEach(cl=>anim(cl.id,'appear',300));
 }
+// シャッフルのおたすけブロック: 補充が終わってからまぜる
+async function mixBoard(){if(!S.mix)return;S.mix=false;shuffle();render();await sleep(320)}
 const countType=t=>S.grid.flat().filter(cl=>cl?.type===t).length;
 
 // ---- 操作 ----
@@ -1481,7 +1488,7 @@ board.addEventListener('click',e=>{
 async function tap(r,c){
   const cl=S.grid[r][c];if(!cl)return;
   if(cl.type==='p'){
-    S.busy=true;await usePower(r,c);gravity();render();await sleep(320);
+    S.busy=true;await usePower(r,c);gravity();render();await sleep(320);await mixBoard();
     if(!hasMove()){toast('シャッフル');await sleep(500);shuffle();render();await sleep(320)}
     S.busy=false;return;
   }
@@ -1583,6 +1590,7 @@ async function wave(r,c,effect){
 async function settle(){
   gravity();spawnPower();render();await sleep(280);
   if(S.mon.hp<=0)return win();
+  await mixBoard();
   S.turn++;hud();
   const slimes=countType('g');
   if(slimes){const d=Math.min(POISON_MAX,slimes);await hurtPlayer(d,'どくが まわる！ ',true);if(S.hp<=0)return lose()}
@@ -1654,7 +1662,7 @@ function start(i){play(STAGES[i],{i})}
 function play(st,meta){
   ROWS=st.rows;COLS=st.cols;
   const mon={...st.mon,maxHp:st.mon.hp,cdLeft:st.mon.cd,charging:false,chargeDmg:0,breakAt:0,guard:0};
-  S={meta,st,mask:st.mask,colors:st.colors,busy:true,spawn:new Map(),hp:PLAYER_HP,turn:0,mon,blastDmg:0,shield:0,power:0,star:false,skip:false,special:false,
+  S={meta,st,mask:st.mask,colors:st.colors,busy:true,spawn:new Map(),hp:PLAYER_HP,turn:0,mon,blastDmg:0,shield:0,power:0,star:false,mix:false,skip:false,special:false,
      grid:Array.from({length:ROWS},()=>Array(COLS).fill(null))};
   Object.assign(B,{bg:makeBg(mon.theme),sp:monSprites(mon),fx:[],parts:[],shake:0,dim:0,dimTo:0,gone:false,last:0,heroLunge:0,heroCast:0,heroHit:0,heroDown:false,monLunge:0,monJump:0,monHit:0,monDie:0});
   setTheme(mon.theme);P.clear();$('cutin').hidden=true;
