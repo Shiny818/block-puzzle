@@ -92,6 +92,8 @@ button.pane:active{transform:translateY(2px);filter:brightness(1.2)}
 .tag.grd{background:#2a6ac0}
 .tag.buf{background:#2a6ac0}.tag.pow{background:#c0601a}.tag.str{background:#b08a10}
 #heroSub{justify-content:flex-start}
+/* 狭い画面では表示を詰めて、背の高いモンスターの頭が隠れないようにする */
+@media(max-width:480px){.info{top:3px;font-size:11px;line-height:1.15;padding:1px 6px 2px}.hp{height:7px;margin:1px 0}.sub{font-size:10.5px;margin-top:0}.sub svg{width:13px;height:13px;vertical-align:-3px}}
 .cell.pw svg{animation:pw 1.4s ease-in-out infinite}
 @keyframes pw{50%{transform:scale(1.08);filter:brightness(1.2) drop-shadow(0 0 5px #fff)}}
 @keyframes blink{50%{opacity:.45}}
@@ -112,7 +114,7 @@ button.pane:active{transform:translateY(2px);filter:brightness(1.2)}
 #cutin .band{position:absolute;left:-6%;right:-6%;top:19%;height:62%;transform:skewY(-5deg);overflow:hidden;border:solid #fff0b8;border-width:3px 0;
   background:repeating-linear-gradient(90deg,transparent 0 22px,rgba(255,255,255,.2) 22px 60px,transparent 60px 96px,rgba(255,255,255,.12) 96px 104px),linear-gradient(90deg,var(--ci2),var(--ci1));background-size:208px 100%,100% 100%;
   animation:ciBand .22s ease-out both,ciLines .22s linear infinite}
-#cutin img{position:absolute;left:3%;top:21%;width:62%;image-rendering:pixelated;filter:drop-shadow(4px 4px 0 rgba(0,0,0,.45));animation:ciFace .66s cubic-bezier(.1,.9,.3,1) both;clip-path:inset(0 0 42% 0)}
+#cutin img{position:absolute;left:-8%;top:21%;width:62%;image-rendering:pixelated;filter:drop-shadow(4px 4px 0 rgba(0,0,0,.45));animation:ciFace .66s cubic-bezier(.1,.9,.3,1) both;clip-path:inset(0 0 42% 0)}
 #cutin b{position:absolute;right:4%;top:50%;transform:translateY(-50%);font-weight:400;font-size:clamp(20px,7.4vw,36px);color:#fff;text-shadow:3px 0 #1a0830,-3px 0 #1a0830,0 3px #1a0830,0 -3px #1a0830,4px 4px #1a0830,0 0 18px var(--ci1);animation:ciName .66s cubic-bezier(.1,.9,.3,1) both}
 @keyframes ciFade{0%{opacity:0}10%,86%{opacity:1}100%{opacity:0}}
 @keyframes ciBand{from{transform:skewY(-5deg) scaleY(0)}}
@@ -297,43 +299,81 @@ const PLAYER_HP=100;
 /* ===== ドット絵 =====
  1文字=1ピクセル、'.'は透明。sym:true は左半分だけ描いて左右反転でつなぐ */
 const SPR={
-  hero:{rows:[
-    '....kkkkk.......',
-    '...khhhhhk......',
-    '..khhhhhhhk.....',
-    '..khhssssk......',
-    '..khssskssk.....',
-    '..krhsssssk..kw.',
-    '.krrkkssskk..kw.',
-    '.krkaaaaaak..kw.',
-    'krrkaaaaaaksskw.',
-    'krrkabbbaakyykk.',
-    'krrkaaaaaak.kk..',
-    '.krkbbbbbbk.....',
-    '.kkkaak.aak.....',
-    '...kaak.aak.....',
-    '...kffk.kffk....',
-    '...kkkk.kkkkk...']},
+  // 勇者だけは元絵が細かいので、ほかの半分の大きさのドットで持つ(fine)。陰影も絵に入っている
+  hero:{fine:true,rows:[
+    '.......................kk..............................',
+    '.......................khkk....kk......................',
+    '.................kkk...khthk.kkHHk.....................',
+    '.................kHHkk..kHhdkhhHHk.....................',
+    '.................khHHHkkkhhhhLLhhkkkk..................',
+    '............kkk..khhHHHHHhhLLLLhhHLkk..................',
+    '...........khhhkkkdhhHHHhhLLLLhhhHhkk..................',
+    '...........kkhhhhDDdhhhhhLLLhhhhhhhkkkk................',
+    '............kddhhDDDhhhhhLLhhhhhhhhhkkkk...............',
+    '.............kkdhhhhhhhLLhhhhhhhhdhHHHHkk..........kkk.',
+    '..............kkdhhhhhhLLhhhhhhhddhhhhhk..........kwwkk',
+    '............kkkkdddhhhhLLhhhhhddddhhhkk..........kwwaak',
+    '...........khhhhhddhhhhhhhLLdthddddhhkk.........kwwwaak',
+    '..........khhhhhhdhhhhhhhLLLdttddddhhhkk........kwwaakk',
+    '..........kddhhddthhdhhhHLLddhtdkdddhhhk......kkwwGaak.',
+    '..........kkkdddttdddhdLLLddDhdsedddhhkk......kwwwGak..',
+    '............kkktHddddhdhhddSSdssSkddhkk......kwwwGGkk..',
+    '..............kthddhdhdhddSSSdsssLkdhk......kwwwGGak...',
+    '.............kkdDddhdhhhdkkksdsskkkddk.....kkwwwGak....',
+    '.............kDkDkdddOhdkgkkssskkkdkk.....kkwwGGak.....',
+    '.............kkkkkSSddddswbkssswbkdk.....kkwwGGak......',
+    '................kksssddsswbsssswbSk......kwwwGak.......',
+    '.................ksssSdssssssssssSk.....kwwwGGkk.......',
+    '..................kkskSssssssssskk.....kwwwGGkk........',
+    '.................kkkkBbkkkSsssskkk...kkwwwGGak.........',
+    '...............kkkbbbbBBBBkkkkkbkk.kkkkwwGGak..........',
+    '.............kkkkbnkkkbbbBBBBbbbkk.kyYyOOGak...........',
+    '............kkbBbkkYYykkbbbBBBBkgk.kkoYcbGGk...........',
+    '..........kkBBbbbkyOOyykkbbbbbkgkkk.kkybbGk............',
+    '........kkkkBBbbbkyyyykgkkkbbkkgkkkkkkoyyokk...........',
+    '.......kkkBBBbbnkkkkkkkgkhhkkkggkekksDkkktok...........',
+    '......kkBBBbbbnnkksssSgkkDhtkwwkkeDdssk.kkyk...........',
+    '...kkkBBBbbbbnnnksssskkkggkttdwkkhddsLk..kk............',
+    '..kkkBBBbbbbnnnnkssskkkggwwkttdgkkkkhLk................',
+    '.kBBBBbbbbnnnnnkkdddkkkggwgpkthkkkDkkk.................',
+    'kBBbbbbbbnnnnnkkkhhddkkgggeDyyykk.kk...................',
+    'kBbbbbbbnnnnnknnkhhhhkgdhhhdydykkk.....................',
+    '.kkkbbnnnnnnnknnkdhhkkgggggkyyyggk.....................',
+    '...kbnnnnnnnknnnnkkkkgwwwwkqqkkkgkk....................',
+    '...kknnknnkkkknnnnkkggwwkkqqkkpkkgkk...................',
+    '....kkknnnk.kknnnnkkkkkkpqqkkqppkkkk...................',
+    '......knnk...kkknnkkqpppqqkkkkppppkk...................',
+    '......kkkk.....kkkkqqqqqkkkk.kkpppk....................',
+    '.................kkkkqqkkk..kkkqqkkkk..................',
+    '................kHLLhkkkk...kkkkhHHkk..................',
+    '................kHLHhhkk....kkddhhHkk..................',
+    '...............kkhddddk......kDDDDdkkkk................',
+    '...............khhHHHdk......kdddhhHHHhk...............',
+    '..............khhhhhhhkk.....kdddhhhhhhk...............',
+    '..............kdddddddkk.....kkdkkhhhhkk...............',
+    '...............kkkkkkkk.......kkkkkkkkk................']},
   mush:{sym:true,rows:[
     '......kkkk',
     '....kkrrrr',
-    '...krrrrrr',
-    '..krrwwrrr',
-    '.krrwwwwrr',
-    '.krrwwwwrr',
-    'krrrrwwrrr',
-    'krrrrrrrrw',
-    'krwwrrrrww',
-    'kkrrrrrrrr',
-    '.kkkkkkkkk',
+    '...krRrrww',
+    '..kRRrrwww',
+    '.krRrrrwww',
+    '.krrrrrrww',
+    'krwwrrrrrr',
+    'kwwwwrrrrr',
+    'kwwwwrrrrr',
+    'kqwwqrrqww',
+    '.kqqqqqqqq',
+    '..kkkkkkkk',
     '...kssssss',
-    '..ksssesss',
-    '..ksssesss',
-    '..ksssssss',
-    '..kssssskk',
-    '...kkkkkkk',
-    '..kffffk..',
-    '..kkkkkk..']},
+    '.kksseesss',
+    'kskssWesss',
+    'ksksseesks',
+    '.kkppssssk',
+    '...ktsssss',
+    '...kkttttt',
+    '..kffffkkk',
+    '...kkkk...']},
   bat:{sym:true,rows:[
     '.........k..',
     '........kpk.',
@@ -352,89 +392,109 @@ const SPR={
     '....kkwwww',
     '...kwwwwww',
     '..kwwwwwww',
+    '..kwwwwwww',
     '.kwwwwwwww',
-    '.kwwkkwwww',
-    'kwwwkkwwww',
-    'kwwwkkwwww',
-    'kwwwwwwwww',
-    'kwwwwwwkkk',
-    'kgwwwwwkkk',
-    'kgwwwwwwww',
-    'kggwwwwwww',
-    'kggwwwwwww',
-    'kgggwwwwww',
-    'kggkgwwkww',
-    'kgk.kgk.kw',
-    'kk...k...k']},
+    '.kwwweewww',
+    '.kwwwWewww',
+    '.kwwweewww',
+    'kkwwweewww',
+    'wkppwwwwmm',
+    'wwkppwwwwm',
+    'kwwkwwwwww',
+    '.kkwwwwwww',
+    '..kgwwwwww',
+    '..kggwwwww',
+    '.kgggggwww',
+    '.kggkkgggg',
+    '..kk..kggk',
+    '.......kk.']},
   golem:{sym:true,rows:[
-    '........kkkk',
-    '.......kmmms',
-    '.......kssss',
-    '......kssess',
-    '......kssssd',
-    '..kkkkkdsssd',
-    '.ksssskddddd',
-    'kssmsssssssd',
-    'ksssskssssss',
-    'kdssksssdsss',
-    'kdsskssssssd',
-    'kddkkssssssd',
-    'kssk.kssssss',
-    'ksssk.kddddd',
-    '.kkk..ksssss',
-    '......ksssk.',
-    '......ksssk.',
-    '.....kddddk.',
-    '.....kkkkkk.']},
+    '...k....k.kk',
+    '..ksk..kskmm',
+    '..kSk..kSmmS',
+    '.kkSSkkkSSSS',
+    'kmmSSSSkkkSS',
+    'kSmmSSskeekS',
+    'kSSmSsskkeek',
+    'kSssssskskks',
+    'kssssddkssss',
+    '.kddddkkkddd',
+    '.kSSskkSSSkk',
+    'kSSsskSsskee',
+    'kSssskssskeo',
+    'kSsssksdsske',
+    'kssssdkdsskk',
+    'ksssdkkkddss',
+    'kskskk.kkkdd',
+    'kskskkkSSSkk',
+    'kkkk.kSsssdk',
+    '.....kSsssdk',
+    '....kksssddk',
+    '....kSssssdk',
+    '....kdddddkk',
+    '....kkkkkkk.']},
   dragon:{sym:true,rows:[
-    '........kh....',
-    '........khk...',
-    'k........kkkkk',
-    'wk......kggggg',
-    'wwk....kggeggg',
-    'wwwk...kgggggg',
-    'wwwwk..kgggkgg',
-    'wwwwwk..kgtttt',
-    'wwwwwwk..kkkkk',
-    'wwwwwwwkkggggg',
-    'wwkwwwkgggllll',
-    'wk.kwkggglllll',
-    'k...kgggglllll',
-    '.....kggglllll',
-    '.....kggklllll',
-    '....kgggklllll',
-    '....kggggkllll',
-    '...kgggggkllll',
-    '...kggkgggllll',
-    '..kggk.kgggggg',
-    '..kkk..kggggkk',
-    '.......kkkkk..']}
+    '.k......kk.....',
+    'khk....khhk....',
+    'kvk.....khhk...',
+    'kvvk.....khhkkk',
+    'kvWvk....kkgGGG',
+    'kvWWvk..kgGGggg',
+    'kvWWWvkkkkkgggG',
+    'kvWWWWvkgeekkgg',
+    'kvWWWWWvkgeekgg',
+    'kvWWvWWWvkggggg',
+    'kvWvkvWWWkgggkg',
+    'kvvk.kvWWvkkggg',
+    'kvk...kvWkGktkk',
+    'kk.....kvkGgkrr',
+    'k......kkGggktk',
+    '......kGGggdkkk',
+    '.....kGGgdkllll',
+    '.....kGgdkLLLLL',
+    '....kGggkklllll',
+    '....kgghkhkLLLL',
+    '...kGggkhkhllll',
+    '...kGgggkkLLLLL',
+    '...kggggddkllll',
+    '....kddddkkkLLL',
+    '...khkhkhk.kkkk',
+    '...kkkkkkk.....']}
 };
-const HERO_PAL={k:'#1a1420',h:'#8a4a20',s:'#f6c89a',a:'#3a6ad0',b:'#24408a',w:'#e8eef8',y:'#f0c030',r:'#d03a3a',f:'#6a3a1a'};
+// キノコキング: かさの上に王冠をのせる
+SPR.king={sym:true,rows:[
+  '.....k...k',
+  '....kyk.ky',
+  '....kyyyky',
+  '....kyyyyy',
+  '....kycyyo',
+  '...kkyyyyy',
+  ...SPR.mush.rows.slice(3)]};
+const HERO_PAL={k:'#10061a',h:'#91462a',H:'#c4653a',L:'#e2844c',d:'#52221a',D:'#36141c',s:'#fccea0',S:'#f0a888',B:'#1454fa',b:'#0a30c0',n:'#001a80',w:'#f8f8fc',g:'#bcb4cc',G:'#7078a0',y:'#fcba1c',Y:'#ffe030',o:'#c07c10',O:'#7c4808',p:'#28346a',q:'#1a2350',t:'#9a4a1e',c:'#20c0ff',e:'#d8c890',a:'#9298bc'};
 
 /* ===== モンスター =====
  hp/atk/cd(何ターンごとに行動するか)/moves(行動の出やすさ)/theme(背景) */
 const MONS={
   kinokon:{name:'キノコン',spr:'mush',theme:'forest',hp:900,atk:8,cd:2,moves:{hit:1},
-    pal:{k:'#2a1410',r:'#e8453c',w:'#fff4e0',s:'#f6dcae',e:'#1a1a1a',f:'#7a4a2a'}},
+    pal:{k:'#3a1620',r:'#f04a44',R:'#ff8a78',q:'#b82c3c',w:'#fff4e4',s:'#ffe8c4',t:'#e8b890',e:'#2a1420',W:'#ffffff',p:'#ff9a94',f:'#a8623a'}},
   komorin:{name:'コウモリン',spr:'bat',theme:'night',hp:1000,atk:7,cd:2,moves:{hit:1},
     pal:{k:'#140a1e',p:'#7a4ab8',d:'#4a2a78',e:'#ffe040',t:'#ffffff'}},
   ghoston:{name:'ゴーストン',spr:'ghost',theme:'night',hp:1150,atk:10,cd:2,moves:{hit:3,ice:2},
-    pal:{k:'#1e2030',w:'#f4f6ff',g:'#b8c0dc'}},
+    pal:{k:'#2a2848',w:'#f8f8ff',g:'#b8b8ec',e:'#2a2448',W:'#ffffff',p:'#ffa8c8',m:'#e04a78'}},
   doku:{name:'ドクキノコ',spr:'mush',theme:'forest',hp:1250,atk:9,cd:2,moves:{hit:2,poison:2},
-    pal:{k:'#1e1028',r:'#7a3ad0',w:'#c8ff6a',s:'#e8d8f0',e:'#1a1a1a',f:'#4a2a5a'}},
+    pal:{k:'#1e1028',r:'#8a46e0',R:'#b884ff',q:'#5a2aa0',w:'#c8ff6a',s:'#f0e0fa',t:'#bc9cd8',e:'#1e1028',W:'#ffffff',p:'#e890f0',f:'#5a3a78'}},
   golem:{name:'ゴーレム',spr:'golem',theme:'cave',hp:1450,atk:13,cd:2,moves:{hit:3,rock:2,guard:1},
-    pal:{k:'#1a1a1e',s:'#9aa0a8',d:'#6a7078',e:'#ff9a20',m:'#5aa040'}},
+    pal:{k:'#16161e',S:'#b8c0cc',s:'#8a92a2',d:'#545c70',e:'#ffa020',o:'#fff0a0',m:'#62b048'}},
   bloodbat:{name:'ブラッドバット',spr:'bat',theme:'cave',hp:1400,atk:10,cd:2,moves:{hit:3,charge:1},
     pal:{k:'#1e0a0e',p:'#c03a4a',d:'#701a2a',e:'#ffe040',t:'#ffffff'}},
   froston:{name:'フロストン',spr:'ghost',theme:'ice',hp:1600,atk:12,cd:2,moves:{hit:2,ice:2,charge:1},
-    pal:{k:'#0e2440',w:'#d6f2ff',g:'#7ab8e8'}},
+    pal:{k:'#0e2c50',w:'#d6f4ff',g:'#7ab8ee',e:'#0e2c50',W:'#ffffff',p:'#ffa0d0',m:'#e04a88'}},
   magma:{name:'マグマゴーレム',spr:'golem',theme:'volcano',hp:1800,atk:15,cd:2,moves:{hit:2,rock:2,charge:1},
-    pal:{k:'#1a0a08',s:'#6a4038',d:'#3a2220',e:'#ffe040',m:'#ff6a20'}},
-  king:{name:'キノコキング',spr:'mush',theme:'forest',hp:1900,atk:13,cd:2,moves:{hit:2,poison:2,heal:1},
-    pal:{k:'#2a1a08',r:'#f0b020',w:'#ffffff',s:'#f6e0b8',e:'#1a1a1a',f:'#8a5a2a'}},
+    pal:{k:'#1a0a08',S:'#946050',s:'#6a4038',d:'#3e2424',e:'#ffc828',o:'#fff8d0',m:'#ff6a20'}},
+  king:{name:'キノコキング',spr:'king',theme:'forest',hp:1900,atk:13,cd:2,moves:{hit:2,poison:2,heal:1},
+    pal:{k:'#3a2008',r:'#f0a020',R:'#ffd060',q:'#b86a18',w:'#ffffff',s:'#ffecc8',t:'#e4b888',e:'#2a1810',W:'#ffffff',p:'#ff9a84',f:'#9a5a2a',y:'#ffe050',c:'#40b0ff',o:'#f03a5a'}},
   dragon:{name:'ドラゴン',spr:'dragon',theme:'volcano',hp:2500,atk:16,cd:2,moves:{hit:3,rock:1,ice:1,charge:1,heal:1},
-    pal:{k:'#10200e',g:'#3aa04a',l:'#e8d890',e:'#ff3030',w:'#22683a',h:'#f4eed8',t:'#ffffff'}}
+    pal:{k:'#0c1a14',G:'#6cd060',g:'#36a04a',d:'#1e6a3e',l:'#f4e0a0',L:'#d8b46a',e:'#ffe030',v:'#2a8050',W:'#18503e',h:'#f8f0d8',t:'#ffffff',r:'#c02030'}}
 };
 
 /* ===== ステージ形式 =====
@@ -596,26 +656,27 @@ function epx(rows){
 }
 // solid を渡すとその色だけのシルエットになる(被弾の白点滅用)
 function makeSprite(def,pal,solid){
-  const rows=spriteRows(def), w=rows[0].length, h=rows.length, fine=epx(rows), u=SP/2;
+  const rows=spriteRows(def), n=def.fine?2:1, w=rows[0].length/n, h=rows.length/n, fine=def.fine?rows:epx(rows), u=SP/2;
   const img=newCanvas(w*SP,h*SP), g=img.getContext('2d'), edge=ch=>ch===undefined||ch==='.'||ch==='k';
   fine.forEach((row,y)=>[...row].forEach((ch,x)=>{
     if(ch==='.')return;
     const X=x*u,Y=y*u;
     g.fillStyle=solid||pal[ch]||'#f0f';g.fillRect(X,Y,u,u);
-    if(solid||ch==='k')return;
+    if(solid||def.fine||ch==='k')return;
     if(edge(fine[y-1]?.[x])){g.fillStyle='rgba(255,255,255,.38)';g.fillRect(X,Y,u,u)}
     else if(edge(fine[y+1]?.[x])){g.fillStyle='rgba(20,0,50,.34)';g.fillRect(X,Y,u,u)}
     else if(edge(row[x-1])){g.fillStyle='rgba(255,255,255,.16)';g.fillRect(X,Y,u,u)}
     else if(edge(row[x+1])){g.fillStyle='rgba(20,0,50,.22)';g.fillRect(X,Y,u,u)}
   }));
-  if(!solid){
+  if(!solid&&!def.fine){
     const s=g.createLinearGradient(0,0,0,h*SP);s.addColorStop(0,'rgba(255,255,255,.12)');s.addColorStop(.45,'rgba(255,255,255,0)');s.addColorStop(1,'rgba(20,0,60,.34)');
     g.globalCompositeOperation='source-atop';g.fillStyle=s;g.fillRect(0,0,w*SP,h*SP);
   }
-  const dots=[];rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.')dots.push([x,y,pal[ch]||'#fff'])}));
+  const dots=[];rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.')dots.push([x/n,y/n,pal[ch]||'#fff'])}));
   return {img,w,h,dots};
 }
 const heroSp=makeSprite(SPR.hero,HERO_PAL);
+const HERO_W=heroSp.w*2, HERO_H=heroSp.h*2, HERO_DX=-11, HERO_DY=32-HERO_H;   // 勇者の当たり枠(32×32)に対する絵の位置。マントと剣は枠からはみ出す
 function monSprites(mon){return {n:makeSprite(SPR[mon.spr],mon.pal),wh:makeSprite(SPR[mon.spr],mon.pal,'#ffffff')}}
 function spriteURL(mon){return makeSprite(SPR[mon.spr],mon.pal).img.toDataURL()}
 
@@ -873,12 +934,12 @@ function drawHero(t){
   if(cast!=null)hy-=Math.sin(Math.min(1,cast*1.6)*Math.PI/2)*6;
   if(hit!=null){hx-=Math.sin(hit*Math.PI)*5;show=Math.floor(hit*12)%2===0}
   shadow(hx+16+(p!=null?lunge(p):0),B.heroDown?15:11,.4);
-  if(B.heroDown){ctx.save();ctx.translate(hx+16,GROUND);ctx.rotate(-Math.PI/2);ctx.globalAlpha=.75;ctx.drawImage(heroSp.img,-6,-20,32,32);ctx.restore();return}
+  if(B.heroDown){ctx.save();ctx.translate(hx+16,GROUND);ctx.rotate(-Math.PI/2);ctx.globalAlpha=.75;ctx.drawImage(heroSp.img,-5,-26,HERO_W,HERO_H);ctx.restore();return}
   if(cast!=null){glow(ctx,hx+16,hy+18,30,'#ffd860',.8*(1-cast));if(Math.random()<.6)part({x:hx+4+Math.random()*24,y:GROUND,vy:-50,col:'#ffe890',s:2.4,life:.6})}
-  if(p!=null)for(let i=3;i>0;i--){ctx.globalAlpha=.17*(4-i);ctx.drawImage(heroSp.img,hx+lunge(Math.max(0,p-i*.07)),hy,32,32)}
+  if(p!=null)for(let i=3;i>0;i--){ctx.globalAlpha=.17*(4-i);ctx.drawImage(heroSp.img,hx+HERO_DX+lunge(Math.max(0,p-i*.07)),hy+HERO_DY,HERO_W,HERO_H)}
   ctx.globalAlpha=1;if(p!=null)hx+=lunge(p);
-  if(show)drawSp(heroSp.img,hx,hy,32,32,1+(calm?0:Math.sin(t/380)*.018));
-  if(S.shield>0){const a=.55+.25*Math.sin(t/240);glow(ctx,hx+16,hy+16,25,'#3a90ff',a*.6);ctx.globalAlpha=a;ctx.strokeStyle='#a8e0ff';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(hx+16,hy+16,18,20,0,0,7);ctx.stroke();ctx.globalAlpha=1}
+  if(show)drawSp(heroSp.img,hx+HERO_DX,hy+HERO_DY,HERO_W,HERO_H,1+(calm?0:Math.sin(t/380)*.018));
+  if(S.shield>0){const a=.55+.25*Math.sin(t/240);glow(ctx,hx+16,hy+9,31,'#3a90ff',a*.6);ctx.globalAlpha=a;ctx.strokeStyle='#a8e0ff';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(hx+16,hy+9,21,26,0,0,7);ctx.stroke();ctx.globalAlpha=1}
   if(S.power>0){glow(ctx,hx+16,hy+20,24,'#ff6010',.45);if(Math.random()<.5)part({x:hx+4+Math.random()*24,y:GROUND-2,vy:-46,col:Math.random()<.5?'#ff7a20':'#ffd040',s:3,life:.6})}
   if(S.star)for(let i=0;i<4;i++){const a=t/500+i*Math.PI/2;glow(ctx,hx+16+Math.cos(a)*17,hy+16+Math.sin(a)*6,3.4,'#fff0a0',.9)}
 }
@@ -1479,8 +1540,9 @@ const titleCtx=$('title').getContext('2d'), titleMon=makeSprite(SPR.dragon,MONS.
 function drawTitle(t){
   const g=titleCtx,L=makeBg('forest'),bob=calm?0:Math.sin(t/430)*.6;
   g.setTransform(K,0,0,K,0,0);drawBg(g,L,t);
-  g.fillStyle='rgba(0,0,20,.4)';for(const [x,w] of [[36,12],[118,24]]){g.beginPath();g.ellipse(x,72,w,w*.2,0,0,7);g.fill()}
-  g.drawImage(heroSp.img,20,40+bob,32,32-bob);g.drawImage(titleMon.img,90,28-bob,56,44+bob);
+  g.fillStyle='rgba(0,0,20,.4)';for(const [x,w] of [[36,12],[126,24]]){g.beginPath();g.ellipse(x,72,w,w*.2,0,0,7);g.fill()}
+  const mw=titleMon.w*2,mh=titleMon.h*2;
+  g.drawImage(heroSp.img,20+HERO_DX,GROUND-HERO_H+bob,HERO_W,HERO_H-bob);g.drawImage(titleMon.img,126-mw/2,GROUND-mh-bob,mw,mh+bob);
   drawAmbient(g,L,t);g.drawImage(vignette,0,0,160,80);
 }
 function showMenu(){
