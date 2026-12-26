@@ -45,13 +45,22 @@ button.pane:active{transform:translateY(2px);filter:brightness(1.2)}
 .banner h1{position:absolute;left:0;right:0;top:6%;margin:0;text-align:center;font-family:"DotGothic16",monospace;font-weight:400;font-size:clamp(1.9rem,10vw,3rem);line-height:1.15;color:#ffe9a8;text-shadow:0 2px 0 #a55a14,0 4px 0 #4a1c08,0 0 18px rgba(255,190,60,.75),2px 0 0 #4a1c08,-2px 0 0 #4a1c08,0 -2px 0 #4a1c08}
 .banner h1 small{display:block;font-size:.72rem;color:#fff;margin-top:8px;text-shadow:0 1px 3px #000,0 0 6px #000}
 .lead{color:var(--text);line-height:1.7;margin:14px 2px;font-size:.86rem}
-#stageList{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
-.stg{position:relative;overflow:hidden;padding:0;aspect-ratio:4/5;background-size:cover;background-position:72% 100%;border-radius:10px}
-.stg::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,30,.5),transparent 35% 58%,rgba(8,8,30,.88) 84%)}
-.stg .no{position:absolute;left:5px;top:1px;font-family:"DotGothic16",monospace;font-size:1.15rem;color:#ffeeb8;text-shadow:0 0 3px #000,0 1px 3px #000}
-.stg .st{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:.68rem}
-.stg svg.pv{position:absolute;right:4px;top:4px;width:26%;height:26%;opacity:.8}
-.stg img.mi{position:absolute;left:50%;bottom:21%;height:46%;max-width:88%;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+#stageList{display:flex;flex-direction:column;gap:9px}
+.stg{position:relative;overflow:hidden;flex:none;width:100%;height:84px;padding:0 14px 0 0;display:flex;align-items:center;gap:8px;text-align:left;background-size:cover;background-position:50% 88%}
+.stg::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,8,30,.55),rgba(8,8,30,.1) 22%,rgba(8,8,30,.72) 46%,rgba(8,8,30,.82))}
+.stg>*{position:relative}
+.stg .no{flex:none;width:36px;text-align:center;font-family:"DotGothic16",monospace;font-size:1.7rem;color:#ffeeb8;text-shadow:0 0 4px #000,0 2px 3px #000}
+.stg img.mi{flex:none;width:88px;height:66px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+.stg .tx{flex:1;min-width:0;line-height:1.35;text-shadow:0 1px 3px #000}
+.stg .tx b{display:block;font-family:"DotGothic16",monospace;font-weight:400;font-size:1.15rem;color:#ffeeb8}
+.stg .tx small{display:block;white-space:nowrap;font-size:.76rem}
+.stg .st{font-size:.95rem;letter-spacing:.08em}
+.stg svg.pv{flex:none;width:44px;height:54px;opacity:.85}
+.stg.locked{border-color:#6c6a80;background-blend-mode:luminosity;background-color:#23233a}
+.stg.locked::before{background:rgba(8,8,26,.66)}
+.stg.locked .no,.stg.locked .tx b{color:#b4b2c6}
+.stg.locked img.mi{filter:brightness(0) invert(.24)}
+.stg .lock{flex:none;width:44px;height:34px;fill:#d8c48a;filter:drop-shadow(0 2px 2px #000)}
 .rand{margin-top:14px;width:100%;flex:none;padding:13px;font-weight:800;font-size:1.05rem;color:#ffeeb8;background:linear-gradient(180deg,#a03a5c,#6a1c46 60%,#481030)}
 .rand small{display:block;font-weight:500;font-size:.75rem;color:#f4d4de;margin-top:2px}
 .on{color:var(--star);text-shadow:0 0 6px rgba(255,190,40,.8)} .off{color:var(--star-off)}
@@ -59,6 +68,8 @@ button.pane:active{transform:translateY(2px);filter:brightness(1.2)}
 .rules summary{font-weight:800;cursor:pointer;color:#ffeeb8}
 .rules ul{padding-left:1.2em;margin:8px 0 0}
 .rules li li{margin:2px 0}
+/* テストプレイ用の隠しボタン。長押しで全ステージ開放(もう一度長押しで元に戻す) */
+#unlockBtn{flex:none;width:100%;height:64px;padding:0;border:0;background:none;opacity:0;cursor:default;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 
 /* hud */
 .hud{display:flex;align-items:center;gap:10px}
@@ -175,7 +186,7 @@ button.pane:active{transform:translateY(2px);filter:brightness(1.2)}
 .fx{position:absolute;width:var(--cw);height:var(--ch);background:#fff;opacity:0;animation:fx .35s ease-out;pointer-events:none}
 @keyframes fx{0%{opacity:.75}100%{opacity:0}}
 
-#toast{position:fixed;left:50%;top:55%;transform:translate(-50%,-50%) scale(.8);font-family:"DotGothic16",monospace;color:#ffeeb8;font-size:1.3rem;padding:12px 26px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20}
+#toast{white-space:nowrap;position:fixed;left:50%;top:55%;transform:translate(-50%,-50%) scale(.8);font-family:"DotGothic16",monospace;color:#ffeeb8;font-size:1.3rem;padding:12px 26px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20}
 #toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 
 #modal{position:fixed;inset:0;background:rgba(6,4,24,.68);display:flex;align-items:center;justify-content:center;z-index:30;padding:20px;overflow:hidden;animation:fadeIn .25s}
@@ -245,8 +256,10 @@ button.pane:active{transform:translateY(2px);filter:brightness(1.2)}
           </ul>
         </li>
         <li>モンスターのHPを0にすればしょうり、ゆうしゃのHPが0になると負け。勝ったときに残っているHPで星の数が決まります。</li>
+        <li>ステージは、前のステージをクリアすると次が開きます。「おまかせバトル」はいつでも遊べます。</li>
       </ul>
     </details>
+    <button id="unlockBtn" tabindex="-1" aria-hidden="true"></button>
   </section>
 
   <section id="game" class="screen" hidden>
@@ -630,6 +643,11 @@ const els=new Map();
 
 // ---- 保存 ----
 function loadBest(){try{return JSON.parse(localStorage.getItem('blockpuzzle-best-v3')||'{}')||{}}catch(e){return {}}}
+// 手前のステージを全部クリアしていれば遊べる。隠しボタンで開放中なら全部遊べる
+const UNLOCK_KEY='blockpuzzle-unlock-all';
+function unlockAll(){try{return localStorage.getItem(UNLOCK_KEY)==='1'}catch(e){return false}}
+function setUnlockAll(on){try{on?localStorage.setItem(UNLOCK_KEY,'1'):localStorage.removeItem(UNLOCK_KEY)}catch(e){}}
+function isOpen(i,best=loadBest()){if(unlockAll())return true;for(let k=0;k<i;k++)if(!best[k]?.stars)return false;return true}
 function saveBest(b){try{localStorage.setItem('blockpuzzle-best-v3',JSON.stringify(b))}catch(e){}}
 
 // ---- ドット絵の準備 ----
@@ -1545,13 +1563,31 @@ function drawTitle(t){
   g.drawImage(heroSp.img,20+HERO_DX,GROUND-HERO_H+bob,HERO_W,HERO_H-bob);g.drawImage(titleMon.img,126-mw/2,GROUND-mh-bob,mw,mh+bob);
   drawAmbient(g,L,t);g.drawImage(vignette,0,0,160,80);
 }
+const LOCK_SVG='<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3zm3 3.2a1.6 1.6 0 0 1 .8 3V18h-1.6v-1.8a1.6 1.6 0 0 1 .8-3z"/></svg>';
+function renderStages(){
+  const best=loadBest();
+  $('stageList').innerHTML=STAGES.map((s,i)=>{
+    const open=isOpen(i,best), sub=open?s.mon.name:`ステージ${i}クリアで開放`;
+    return `<button class="stg pane${open?'':' locked'}" style="background-image:url(${bgThumb(s.mon.theme)})" data-i="${i}" aria-disabled="${!open}" aria-label="ステージ${i+1} ${s.name} ${open?s.mon.name:'ロック中。'+sub}">`
+      +`<span class="no">${i+1}</span><img class="mi" src="${spriteURL(s.mon)}" alt=""><span class="tx"><b>${s.name}</b><small>${sub}</small>${open?`<span class="st">${starsText(best[i]?.stars||0)}</span>`:''}</span>${open?previewSvg(s):LOCK_SVG}</button>`}).join('');
+}
 function showMenu(){
+  const last=S?.meta.i;   // 直前に遊んだステージの所まで一覧を送る
   S=null;P.clear();setTheme('forest');runLoop(drawTitle);
   $('game').hidden=true;$('menu').hidden=false;$('modal').hidden=true;
-  const best=loadBest();
-  $('stageList').innerHTML=STAGES.map((s,i)=>{const u=spriteURL(s.mon);return `<button class="stg pane" style="background-image:url(${bgThumb(s.mon.theme)})" data-i="${i}" aria-label="ステージ${i+1} ${s.name} ${s.mon.name}"><img class="mi" src="${u}" alt="">${previewSvg(s)}<span class="no">${i+1}</span><span class="st">${starsText(best[i]?.stars||0)}</span></button>`}).join('');
+  renderStages();
+  if(last!=null)$('stageList').children[last].scrollIntoView({block:'center'});
 }
-$('stageList').addEventListener('click',e=>{const b=e.target.closest('.stg');if(b)start(+b.dataset.i)});
+$('stageList').addEventListener('click',e=>{
+  const b=e.target.closest('.stg');if(!b)return;
+  const i=+b.dataset.i;if(isOpen(i))start(i);else toast(`ステージ${i}クリアで開放`);
+});
+{ // 隠しボタンの長押し
+  const b=$('unlockBtn');let timer=0;const stop=()=>clearTimeout(timer);
+  b.addEventListener('pointerdown',()=>{stop();timer=setTimeout(()=>{const on=!unlockAll();setUnlockAll(on);renderStages();toast(on?'全ステージ開放！':'ステージ開放を解除')},1200)});
+  for(const ev of ['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,stop);
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+}
 function randomStage(){const seed=(Math.random()*1e9)>>>0, lv=3+rand(7);play(generateStage(seed,lv),{rand:true,seed,lv})}
 $('randBtn').onclick=randomStage;
 $('backBtn').onclick=showMenu;
