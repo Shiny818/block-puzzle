@@ -252,7 +252,7 @@ button.pane:active{transform:translateY(2px);filter:brightness(1.2)}
             <li>こうげき:ゆうしゃのHPが減ります。</li>
             <li>いわおとし:盤面に岩を降らせます。</li>
             <li>こおりのいき:ブロックを凍らせます。凍ったブロックはつながらず、隣で消すと解けます。</li>
-            <li>どくのいき:ピンクのスライムを置きます。スライムは毎ターン隣に増え、1体につき毎ターン1ダメージの毒(最大5)。隣で消すかアイテムで消せます。</li>
+            <li>どくのいき:ピンクのスライムを置きます。スライムは毎ターン隣に増え、1体につき毎ターン1ダメージの毒(最大10)。隣で消すかアイテムで消せます。</li>
             <li>ちからをためる:2ターン後に「ぜんりょくのいちげき」(攻撃力の2.5倍)。それまでに表示のダメージを与えると「ブレイク」して止められます。</li>
             <li>かいふく:モンスターのHPが回復します。</li>
             <li>ぼうぎょ:3ターンのあいだ、受けるダメージが半分になります。</li>
@@ -495,26 +495,37 @@ const HERO_PAL={k:'#10061a',h:'#91462a',H:'#c4653a',L:'#e2844c',d:'#52221a',D:'#
 
 /* ===== モンスター =====
  hp/atk/cd(何ターンごとに行動するか)/moves(行動の出やすさ)/theme(背景) */
+// 系統(spr)ごとの行動のくせ。ぼうぎょは効いている間は選ばれないので、いちばん多く使わせるには大きめの値がいる
+const HABIT={
+  mush:{hit:2,poison:2},
+  king:{hit:2,poison:2},
+  ghost:{hit:2,ice:4},
+  golem:{hit:2,rock:3,guard:12},
+  dragon:{hit:2,ice:3,guard:3,charge:3,rock:3,heal:1}
+};
+// こうげきの強さの倍率。キノコ系は毒が主役なので、直接のこうげきは弱い
+const HIT_RATE={mush:.6,king:.6};
+const POISON_MAX=10;
 const MONS={
-  kinokon:{name:'キノコン',spr:'mush',theme:'forest',hp:1350,atk:8,cd:2,moves:{hit:1},
+  kinokon:{name:'キノコン',spr:'mush',theme:'forest',hp:1620,atk:8,cd:2,moves:{hit:1},
     pal:{k:'#3a1620',r:'#f04a44',R:'#ff8a78',q:'#b82c3c',w:'#fff4e4',s:'#ffe8c4',t:'#e8b890',e:'#2a1420',W:'#ffffff',p:'#ff9a94',f:'#a8623a'}},
-  komorin:{name:'コウモリン',spr:'bat',theme:'night',hp:1500,atk:7,cd:2,moves:{hit:1},
+  komorin:{name:'コウモリン',spr:'bat',theme:'night',hp:1800,atk:7,cd:2,moves:{hit:1},
     pal:{k:'#140a1e',p:'#7a4ab8',d:'#4a2a78',e:'#ffe040',t:'#ffffff'}},
-  ghoston:{name:'ゴーストン',spr:'ghost',theme:'night',hp:1725,atk:10,cd:2,moves:{hit:3,ice:2},
+  ghoston:{name:'ゴーストン',spr:'ghost',theme:'night',hp:2070,atk:10,cd:2,moves:{...HABIT.ghost},
     pal:{k:'#2a2848',w:'#f8f8ff',g:'#b8b8ec',e:'#2a2448',W:'#ffffff',p:'#ffa8c8',m:'#e04a78'}},
-  doku:{name:'ドクキノコ',spr:'mush',theme:'forest',hp:1875,atk:9,cd:2,moves:{hit:2,poison:2},
+  doku:{name:'ドクキノコ',spr:'mush',theme:'forest',hp:2250,atk:9,cd:2,moves:{...HABIT.mush},
     pal:{k:'#1e1028',r:'#8a46e0',R:'#b884ff',q:'#5a2aa0',w:'#c8ff6a',s:'#f0e0fa',t:'#bc9cd8',e:'#1e1028',W:'#ffffff',p:'#e890f0',f:'#5a3a78'}},
-  golem:{name:'ゴーレム',spr:'golem',theme:'cave',hp:2175,atk:13,cd:2,moves:{hit:3,rock:2,guard:1},
+  golem:{name:'ゴーレム',spr:'golem',theme:'cave',hp:2610,atk:13,cd:2,moves:{...HABIT.golem},
     pal:{k:'#16161e',S:'#b8c0cc',s:'#8a92a2',d:'#545c70',e:'#ffa020',o:'#fff0a0',m:'#62b048'}},
-  bloodbat:{name:'ブラッドバット',spr:'bat',theme:'cave',hp:2100,atk:10,cd:2,moves:{hit:3,charge:1},
+  bloodbat:{name:'ブラッドバット',spr:'bat',theme:'cave',hp:2520,atk:10,cd:2,moves:{hit:3,charge:1},
     pal:{k:'#1e0a0e',p:'#c03a4a',d:'#701a2a',e:'#ffe040',t:'#ffffff'}},
-  froston:{name:'フロストン',spr:'ghost',theme:'ice',hp:2400,atk:12,cd:2,moves:{hit:2,ice:2,charge:1},
+  froston:{name:'フロストン',spr:'ghost',theme:'ice',hp:2880,atk:12,cd:2,moves:{...HABIT.ghost,charge:1},
     pal:{k:'#0e2c50',w:'#d6f4ff',g:'#7ab8ee',e:'#0e2c50',W:'#ffffff',p:'#ffa0d0',m:'#e04a88'}},
-  magma:{name:'マグマゴーレム',spr:'golem',theme:'volcano',hp:2700,atk:15,cd:2,moves:{hit:2,rock:2,charge:1},
+  magma:{name:'マグマゴーレム',spr:'golem',theme:'volcano',hp:3240,atk:15,cd:2,moves:{...HABIT.golem,charge:2},
     pal:{k:'#1a0a08',S:'#946050',s:'#6a4038',d:'#3e2424',e:'#ffc828',o:'#fff8d0',m:'#ff6a20'}},
-  king:{name:'キノコキング',spr:'king',theme:'forest',hp:2280,atk:13,cd:2,moves:{hit:2,poison:2,heal:1},
+  king:{name:'キノコキング',spr:'king',theme:'forest',hp:2736,atk:13,cd:2,moves:{...HABIT.king,heal:1},
     pal:{k:'#3a2008',r:'#f0a020',R:'#ffd060',q:'#b86a18',w:'#ffffff',s:'#ffecc8',t:'#e4b888',e:'#2a1810',W:'#ffffff',p:'#ff9a84',f:'#9a5a2a',y:'#ffe050',c:'#40b0ff',o:'#f03a5a'}},
-  dragon:{name:'ドラゴン',spr:'dragon',theme:'volcano',hp:2750,atk:16,cd:2,moves:{hit:3,rock:1,ice:1,charge:1,heal:1},
+  dragon:{name:'ドラゴン',spr:'dragon',theme:'volcano',hp:3300,atk:16,cd:2,moves:{...HABIT.dragon},
     pal:{k:'#0c1a14',G:'#6cd060',g:'#36a04a',d:'#1e6a3e',l:'#f4e0a0',L:'#d8b46a',e:'#ffe030',v:'#2a8050',W:'#18503e',h:'#f8f0d8',t:'#ffffff',r:'#c02030'}}
 };
 
@@ -628,12 +639,13 @@ function generateStage(seed,level){
     const cand=[];for(let r=2;r<=6;r++)for(let c=1;c<cols-1;c++)if(v(r,c)&&!near(r,c))cand.push([r,c]);
     if(cand.length){const [r,c]=cand[ri(cand.length)];ch[r][c]='G'}
   }
-  // モンスター: 見た目を選び、レベルで強さと技を決める
-  const keys=Object.keys(MONS), base=MONS[keys[ri(keys.length)]], moves={hit:3};
-  if(level>=3)moves[MOVE_POOL[0][ri(3)]]=2;
-  if(level>=5)moves[MOVE_POOL[1][ri(2)]]=1;
-  if(level>=7)moves.charge=1;
-  const monObj={...base,hp:Math.round(1200+level*285),atk:7+level,cd:2,moves};
+  // モンスター: 種類を選び、系統のくせにレベルに応じた技を足す(くせのないコウモリ系は技もランダム)
+  const keys=Object.keys(MONS), base=MONS[keys[ri(keys.length)]], habit=HABIT[base.spr], moves={...(habit||{hit:3})};
+  const learn=(k,v)=>{if(!moves[k])moves[k]=v};
+  if(level>=3&&!habit)learn(MOVE_POOL[0][ri(3)],2);
+  if(level>=5)learn(MOVE_POOL[1][ri(2)],1);
+  if(level>=7)learn('charge',1);
+  const monObj={...base,hp:1440+level*342,atk:7+level,cd:2,moves};
   const layout=ch.map(row=>row.join(''));
   return finalize({name:'おまかせ',colors,layout,monObj,weak:ri(colors)},parseLayout(layout));
 }
@@ -1162,7 +1174,7 @@ function randomNormals(k,filter){
 }
 const ACTS={
   async hit(m){say(`${m.name}の こうげき！`);await sleep(380);B.monLunge=now();await sleep(200);
-    await hurtPlayer(Math.max(1,Math.round(m.atk*(.85+Math.random()*.3))))},
+    await hurtPlayer(Math.max(1,Math.round(m.atk*(HIT_RATE[m.spr]||1)*(.85+Math.random()*.3))))},
   async rock(m){say(`${m.name}は いわを おとした！`);B.monJump=now();await sleep(520);shakeCam(5);burst(118,GROUND,16,['#d8d0c0','#a09888','#706858'],{v:50,up:-20,g:90,shape:'dot',s:2});
     const n=2+Math.min(2,Math.floor(m.atk/8));
     for(const [r,c] of randomNormals(n,(r)=>r<ROWS-2)){const cl=S.grid[r][c];cl.type='t';cl.hp=1;delete cl.color;render();anim(cl.id,'drop',460)}
@@ -1568,7 +1580,7 @@ async function settle(){
   if(S.mon.hp<=0)return win();
   S.turn++;hud();
   const slimes=countType('g');
-  if(slimes){const d=Math.min(5,slimes);await hurtPlayer(d,'どくが まわる！ ',true);if(S.hp<=0)return lose()}
+  if(slimes){const d=Math.min(POISON_MAX,slimes);await hurtPlayer(d,'どくが まわる！ ',true);if(S.hp<=0)return lose()}
   const gid=spread();if(gid){render();anim(gid,'grown',400);await sleep(250)}
   const m=S.mon;
   if(m.guard>0)m.guard--;
