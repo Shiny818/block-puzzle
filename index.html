@@ -495,17 +495,20 @@ const HERO_PAL={k:'#10061a',h:'#91462a',H:'#c4653a',L:'#e2844c',d:'#52221a',D:'#
 
 /* ===== モンスター =====
  hp/atk/cd(何ターンごとに行動するか)/moves(行動の出やすさ)/theme(背景) */
-// 系統(spr)ごとの行動のくせ。ぼうぎょは効いている間は選ばれないので、いちばん多く使わせるには大きめの値がいる
+// 系統(spr)ごとの行動のくせ
 const HABIT={
   mush:{hit:2,poison:2},
   king:{hit:2,poison:2},
   ghost:{hit:2,ice:4},
-  golem:{hit:2,rock:3,guard:12},
+  golem:{hit:2,rock:3,guard:1},
   dragon:{hit:2,ice:3,guard:3,charge:3,rock:3,heal:1}
 };
 // こうげきの強さの倍率。キノコ系は毒が主役なので、直接のこうげきは弱い
 const HIT_RATE={mush:.6,king:.6};
 const POISON_MAX=10;
+// MONSのfix:その技を選ぶ確率を固定し、残りをmovesの割合で分ける
+// ぼうぎょは効いている間(次の1回)は選べないので、全体の30%にするには、選べるときに3/7で選ぶ
+const GUARD_30={guard:3/7}, POISON_60={poison:.6};
 const MONS={
   kinokon:{name:'キノコン',spr:'mush',theme:'forest',hp:1620,atk:8,cd:2,moves:{hit:1},
     pal:{k:'#3a1620',r:'#f04a44',R:'#ff8a78',q:'#b82c3c',w:'#fff4e4',s:'#ffe8c4',t:'#e8b890',e:'#2a1420',W:'#ffffff',p:'#ff9a94',f:'#a8623a'}},
@@ -513,17 +516,17 @@ const MONS={
     pal:{k:'#140a1e',p:'#7a4ab8',d:'#4a2a78',e:'#ffe040',t:'#ffffff'}},
   ghoston:{name:'ゴーストン',spr:'ghost',theme:'night',hp:2070,atk:10,cd:2,moves:{...HABIT.ghost},
     pal:{k:'#2a2848',w:'#f8f8ff',g:'#b8b8ec',e:'#2a2448',W:'#ffffff',p:'#ffa8c8',m:'#e04a78'}},
-  doku:{name:'ドクキノコ',spr:'mush',theme:'forest',hp:2250,atk:9,cd:2,moves:{...HABIT.mush},
+  doku:{name:'ドクキノコ',spr:'mush',theme:'forest',hp:2250,atk:9,cd:2,fix:POISON_60,moves:{...HABIT.mush},
     pal:{k:'#1e1028',r:'#8a46e0',R:'#b884ff',q:'#5a2aa0',w:'#c8ff6a',s:'#f0e0fa',t:'#bc9cd8',e:'#1e1028',W:'#ffffff',p:'#e890f0',f:'#5a3a78'}},
-  golem:{name:'ゴーレム',spr:'golem',theme:'cave',hp:2610,atk:13,cd:2,moves:{...HABIT.golem},
+  golem:{name:'ゴーレム',spr:'golem',theme:'cave',hp:2610,atk:13,cd:2,fix:GUARD_30,moves:{...HABIT.golem},
     pal:{k:'#16161e',S:'#b8c0cc',s:'#8a92a2',d:'#545c70',e:'#ffa020',o:'#fff0a0',m:'#62b048'}},
   bloodbat:{name:'ブラッドバット',spr:'bat',theme:'cave',hp:2520,atk:10,cd:2,moves:{hit:3,charge:1},
     pal:{k:'#1e0a0e',p:'#c03a4a',d:'#701a2a',e:'#ffe040',t:'#ffffff'}},
   froston:{name:'フロストン',spr:'ghost',theme:'ice',hp:2880,atk:12,cd:2,moves:{...HABIT.ghost,charge:1},
     pal:{k:'#0e2c50',w:'#d6f4ff',g:'#7ab8ee',e:'#0e2c50',W:'#ffffff',p:'#ffa0d0',m:'#e04a88'}},
-  magma:{name:'マグマゴーレム',spr:'golem',theme:'volcano',hp:3240,atk:15,cd:2,moves:{...HABIT.golem,charge:2},
+  magma:{name:'マグマゴーレム',spr:'golem',theme:'volcano',hp:3240,atk:15,cd:2,fix:GUARD_30,moves:{...HABIT.golem,charge:2},
     pal:{k:'#1a0a08',S:'#946050',s:'#6a4038',d:'#3e2424',e:'#ffc828',o:'#fff8d0',m:'#ff6a20'}},
-  king:{name:'キノコキング',spr:'king',theme:'forest',hp:2736,atk:13,cd:2,moves:{...HABIT.king,heal:1},
+  king:{name:'キノコキング',spr:'king',theme:'forest',hp:2736,atk:13,cd:2,fix:POISON_60,moves:{...HABIT.king,heal:1},
     pal:{k:'#3a2008',r:'#f0a020',R:'#ffd060',q:'#b86a18',w:'#ffffff',s:'#ffecc8',t:'#e4b888',e:'#2a1810',W:'#ffffff',p:'#ff9a84',f:'#9a5a2a',y:'#ffe050',c:'#40b0ff',o:'#f03a5a'}},
   dragon:{name:'ドラゴン',spr:'dragon',theme:'volcano',hp:3300,atk:16,cd:2,moves:{...HABIT.dragon},
     pal:{k:'#0c1a14',G:'#6cd060',g:'#36a04a',d:'#1e6a3e',l:'#f4e0a0',L:'#d8b46a',e:'#ffe030',v:'#2a8050',W:'#18503e',h:'#f8f0d8',t:'#ffffff',r:'#c02030'}}
@@ -1193,6 +1196,9 @@ const ACTS={
 };
 function pickMove(m){
   const w=Object.entries(m.moves).filter(([k])=>ACTS[k]&&!(k==='heal'&&m.hp>m.maxHp*.75)&&!(k==='guard'&&m.guard>0)&&!(k==='charge'&&m.charging));
+  for(const k in m.fix){const i=w.findIndex(([n])=>n===k);if(i<0)continue;
+    if(Math.random()<m.fix[k])return k;
+    w.splice(i,1)}
   let sum=w.reduce((a,[,v])=>a+v,0), x=Math.random()*sum;
   for(const [k,v] of w){if((x-=v)<0)return k}
   return 'hit';
