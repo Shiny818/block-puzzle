@@ -68,7 +68,7 @@ button.pane:active{transform:translateY(2px);filter:brightness(1.2)}
 .rules summary{font-weight:800;cursor:pointer;color:#ffeeb8}
 .rules ul{padding-left:1.2em;margin:8px 0 0}
 .rules li li{margin:2px 0}
-/* テストプレイ用の隠しボタン。長押しで全ステージ開放(もう一度長押しで元に戻す) */
+/* テストプレイ用の隠しボタン。長押しで全ステージ開放の切り替え、5秒で星の記録の消去 */
 #unlockBtn{flex:none;width:100%;height:64px;padding:0;border:0;background:none;opacity:0;cursor:default;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 
 /* hud */
@@ -201,6 +201,8 @@ button.pane:active{transform:translateY(2px);filter:brightness(1.2)}
 #mStars span{display:inline-block;margin:0 4px}
 #mStars .on{animation:starIn .5s cubic-bezier(.2,1.5,.4,1) var(--d) both}
 @keyframes starIn{from{transform:scale(3.2) rotate(-70deg);opacity:0}}
+#wipe{color:var(--text)}#wipe::backdrop{background:rgba(6,4,24,.68)}
+#wipe h2{font-size:1.35rem;color:#ffeeb8}#wipe p{line-height:1.7;margin:6px 0 16px;font-size:.92rem}
 #mText{color:var(--text);line-height:1.7;margin:6px 0 16px;white-space:pre-line}
 .btns{display:flex;flex-direction:column;gap:11px}
 .btns button{padding:11px;font-weight:800}
@@ -291,6 +293,11 @@ button.pane:active{transform:translateY(2px);filter:brightness(1.2)}
   </section>
 </div>
 <div id="toast" class="pane"></div>
+<dialog id="wipe" class="card pane">
+  <h2>記録を消しますか？</h2>
+  <p>全ステージの星の記録を消して、<br>ステージ1だけの最初の状態に戻します。<br>消した記録は元に戻せません。</p>
+  <div class="btns"><button id="wipeNo" class="pane primary" autofocus>やめる</button><button id="wipeYes" class="pane">記録を消す</button></div>
+</dialog>
 <div id="modal" hidden>
   <div class="card pane">
     <h2 id="mTitle"></h2>
@@ -488,25 +495,25 @@ const HERO_PAL={k:'#10061a',h:'#91462a',H:'#c4653a',L:'#e2844c',d:'#52221a',D:'#
 /* ===== モンスター =====
  hp/atk/cd(何ターンごとに行動するか)/moves(行動の出やすさ)/theme(背景) */
 const MONS={
-  kinokon:{name:'キノコン',spr:'mush',theme:'forest',hp:900,atk:8,cd:2,moves:{hit:1},
+  kinokon:{name:'キノコン',spr:'mush',theme:'forest',hp:1350,atk:8,cd:2,moves:{hit:1},
     pal:{k:'#3a1620',r:'#f04a44',R:'#ff8a78',q:'#b82c3c',w:'#fff4e4',s:'#ffe8c4',t:'#e8b890',e:'#2a1420',W:'#ffffff',p:'#ff9a94',f:'#a8623a'}},
-  komorin:{name:'コウモリン',spr:'bat',theme:'night',hp:1000,atk:7,cd:2,moves:{hit:1},
+  komorin:{name:'コウモリン',spr:'bat',theme:'night',hp:1500,atk:7,cd:2,moves:{hit:1},
     pal:{k:'#140a1e',p:'#7a4ab8',d:'#4a2a78',e:'#ffe040',t:'#ffffff'}},
-  ghoston:{name:'ゴーストン',spr:'ghost',theme:'night',hp:1150,atk:10,cd:2,moves:{hit:3,ice:2},
+  ghoston:{name:'ゴーストン',spr:'ghost',theme:'night',hp:1725,atk:10,cd:2,moves:{hit:3,ice:2},
     pal:{k:'#2a2848',w:'#f8f8ff',g:'#b8b8ec',e:'#2a2448',W:'#ffffff',p:'#ffa8c8',m:'#e04a78'}},
-  doku:{name:'ドクキノコ',spr:'mush',theme:'forest',hp:1250,atk:9,cd:2,moves:{hit:2,poison:2},
+  doku:{name:'ドクキノコ',spr:'mush',theme:'forest',hp:1875,atk:9,cd:2,moves:{hit:2,poison:2},
     pal:{k:'#1e1028',r:'#8a46e0',R:'#b884ff',q:'#5a2aa0',w:'#c8ff6a',s:'#f0e0fa',t:'#bc9cd8',e:'#1e1028',W:'#ffffff',p:'#e890f0',f:'#5a3a78'}},
-  golem:{name:'ゴーレム',spr:'golem',theme:'cave',hp:1450,atk:13,cd:2,moves:{hit:3,rock:2,guard:1},
+  golem:{name:'ゴーレム',spr:'golem',theme:'cave',hp:2175,atk:13,cd:2,moves:{hit:3,rock:2,guard:1},
     pal:{k:'#16161e',S:'#b8c0cc',s:'#8a92a2',d:'#545c70',e:'#ffa020',o:'#fff0a0',m:'#62b048'}},
-  bloodbat:{name:'ブラッドバット',spr:'bat',theme:'cave',hp:1400,atk:10,cd:2,moves:{hit:3,charge:1},
+  bloodbat:{name:'ブラッドバット',spr:'bat',theme:'cave',hp:2100,atk:10,cd:2,moves:{hit:3,charge:1},
     pal:{k:'#1e0a0e',p:'#c03a4a',d:'#701a2a',e:'#ffe040',t:'#ffffff'}},
-  froston:{name:'フロストン',spr:'ghost',theme:'ice',hp:1600,atk:12,cd:2,moves:{hit:2,ice:2,charge:1},
+  froston:{name:'フロストン',spr:'ghost',theme:'ice',hp:2400,atk:12,cd:2,moves:{hit:2,ice:2,charge:1},
     pal:{k:'#0e2c50',w:'#d6f4ff',g:'#7ab8ee',e:'#0e2c50',W:'#ffffff',p:'#ffa0d0',m:'#e04a88'}},
-  magma:{name:'マグマゴーレム',spr:'golem',theme:'volcano',hp:1800,atk:15,cd:2,moves:{hit:2,rock:2,charge:1},
+  magma:{name:'マグマゴーレム',spr:'golem',theme:'volcano',hp:2700,atk:15,cd:2,moves:{hit:2,rock:2,charge:1},
     pal:{k:'#1a0a08',S:'#946050',s:'#6a4038',d:'#3e2424',e:'#ffc828',o:'#fff8d0',m:'#ff6a20'}},
-  king:{name:'キノコキング',spr:'king',theme:'forest',hp:1900,atk:13,cd:2,moves:{hit:2,poison:2,heal:1},
+  king:{name:'キノコキング',spr:'king',theme:'forest',hp:2280,atk:13,cd:2,moves:{hit:2,poison:2,heal:1},
     pal:{k:'#3a2008',r:'#f0a020',R:'#ffd060',q:'#b86a18',w:'#ffffff',s:'#ffecc8',t:'#e4b888',e:'#2a1810',W:'#ffffff',p:'#ff9a84',f:'#9a5a2a',y:'#ffe050',c:'#40b0ff',o:'#f03a5a'}},
-  dragon:{name:'ドラゴン',spr:'dragon',theme:'volcano',hp:2500,atk:16,cd:2,moves:{hit:3,rock:1,ice:1,charge:1,heal:1},
+  dragon:{name:'ドラゴン',spr:'dragon',theme:'volcano',hp:2750,atk:16,cd:2,moves:{hit:3,rock:1,ice:1,charge:1,heal:1},
     pal:{k:'#0c1a14',G:'#6cd060',g:'#36a04a',d:'#1e6a3e',l:'#f4e0a0',L:'#d8b46a',e:'#ffe030',v:'#2a8050',W:'#18503e',h:'#f8f0d8',t:'#ffffff',r:'#c02030'}}
 };
 
@@ -620,7 +627,7 @@ function generateStage(seed,level){
   if(level>=3)moves[MOVE_POOL[0][ri(3)]]=2;
   if(level>=5)moves[MOVE_POOL[1][ri(2)]]=1;
   if(level>=7)moves.charge=1;
-  const monObj={...base,hp:Math.round(800+level*190),atk:7+level,cd:2,moves};
+  const monObj={...base,hp:Math.round(1200+level*285),atk:7+level,cd:2,moves};
   const layout=ch.map(row=>row.join(''));
   return finalize({name:'おまかせ',colors,layout,monObj,weak:ri(colors)},parseLayout(layout));
 }
@@ -1345,7 +1352,8 @@ function previewSvg(st){
     b+=`<rect x="${c+.08}" y="${r+.08}" width=".84" height=".84" rx=".18" fill="${t.has(k)?'#8d939c':g.has(k)?'#ff6fb5':'#f4e6bc'}"/>`}
   return `<svg class="pv" viewBox="0 0 ${st.cols} ${st.rows}" aria-hidden="true">${b}</svg>`;
 }
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),800)}
+let toastTimer=0;
+function toast(t,ms=800){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),ms)}
 function fit(){const cs=Math.floor(Math.min((wrap.clientWidth-18)/COLS,(wrap.clientHeight-22)/ROWS));if(cs>0){board.style.width=cs*COLS+'px';board.style.height=cs*ROWS+'px'}}
 if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(fit);ro.observe(wrap)}
 
@@ -1582,11 +1590,18 @@ $('stageList').addEventListener('click',e=>{
   const b=e.target.closest('.stg');if(!b)return;
   const i=+b.dataset.i;if(isOpen(i))start(i);else toast(`ステージ${i}クリアで開放`);
 });
-{ // 隠しボタンの長押し
-  const b=$('unlockBtn');let timer=0;const stop=()=>clearTimeout(timer);
-  b.addEventListener('pointerdown',()=>{stop();timer=setTimeout(()=>{const on=!unlockAll();setUnlockAll(on);renderStages();toast(on?'全ステージ開放！':'ステージ開放を解除')},1200)});
-  for(const ev of ['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,stop);
+{ // 隠しボタン: 1.2秒以上押して離すと全開放の切り替え、5秒押し続けると星の記録を消す確認を出す
+  const b=$('unlockBtn');let t1=0,t2=0,armed=false;
+  const stop=()=>{clearTimeout(t1);clearTimeout(t2);armed=false};
+  b.addEventListener('pointerdown',()=>{stop();
+    t1=setTimeout(()=>{armed=true;toast(unlockAll()?'はなすと 開放を解除':'はなすと 全ステージ開放',3500)},1200);
+    t2=setTimeout(()=>{stop();$('wipe').showModal()},5000)});
+  b.addEventListener('pointerup',()=>{const go=armed;stop();if(!go)return;
+    const on=!unlockAll();setUnlockAll(on);renderStages();toast(on?'全ステージ開放！':'ステージ開放を解除')});
+  for(const ev of ['pointerleave','pointercancel'])b.addEventListener(ev,stop);
   b.addEventListener('contextmenu',e=>e.preventDefault());
+  $('wipeNo').onclick=()=>$('wipe').close();
+  $('wipeYes').onclick=()=>{$('wipe').close();saveBest({});setUnlockAll(false);renderStages();$('menu').scrollTop=0;toast('星の記録を消しました')};
 }
 function randomStage(){const seed=(Math.random()*1e9)>>>0, lv=3+rand(7);play(generateStage(seed,lv),{rand:true,seed,lv})}
 $('randBtn').onclick=randomStage;
